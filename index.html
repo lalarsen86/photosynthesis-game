@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photosynthesis Plant Manager Game</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(to bottom, #e0f2fe, #c8e6c9);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1b5e20;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .plant-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .plant-emoji {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 15px;
+        }
+        
+        .plant-health-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .plant-health-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .celebration {
+            color: #2e7d32;
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .metric-box {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .metric-box.oxygen {
+            background: #e3f2fd;
+        }
+        
+        .metric-box.glucose {
+            background: #fff3e0;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label.oxygen { color: #1565c0; }
+        .metric-label.glucose { color: #ef6c00; }
+        
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .metric-value.oxygen { color: #1976d2; }
+        .metric-value.glucose { color: #f57c00; }
+        
+        .controls-tip {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
+        
+        .slider.sunlight { background: #fff9c4; }
+        .slider.water { background: #bbdefb; }
+        .slider.co2 { background: #e0e0e0; }
+        .slider.temperature { background: #ffcdd2; }
+        
+        .slider-value {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .reset-btn {
+            width: 100%;
+            margin-top: 25px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: #1b5e20;
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .fact-box {
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .fact-box.equation { background: #e8f5e8; }
+        .fact-box.limiting { background: #e3f2fd; }
+        .fact-box.light { background: #fffbf0; }
+        .fact-box.calvin { background: #fff3e0; }
+        
+        .quiz-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .quiz-modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .quiz-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-action {
+            font-size: 0.9rem;
+            color: #1976d2;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-question {
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+        .quiz-options {
+            margin-bottom: 20px;
+        }
+        
+        .quiz-option {
+            width: 100%;
+            text-align: left;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .quiz-option:hover {
+            background: #f5f5f5;
+            border-color: #2e7d32;
+        }
+        
+        .hint-box, .warning-box {
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .hint-box {
+            background: #e3f2fd;
+        }
+        
+        .warning-box {
+            background: #fffbf0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Photosynthesis Plant Manager</h1>
+            <p class="subtitle">Manage your plant's environment and test your knowledge!</p>
+            <div class="stats">
+                <div class="stat-box">
+                    <span>Score: <span id="score">0</span>/100</span>
+                </div>
+                <div class="stat-box">
+                    <span>Time: <span id="time">0:00</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Plant Display -->
+            <div class="panel">
+                <h2 class="panel-title">Your Plant</h2>
+                <div class="plant-display">
+                    <span id="plant-emoji" class="plant-emoji">🌱</span>
+                    <div class="plant-health-label">Plant Health</div>
+                    <div id="plant-health" class="plant-health-value">50%</div>
+                    <div id="celebration" class="celebration" style="display: none;">
+                        🎉 Congratulations! You won! Your plant is mature! 🎉
+                    </div>
+                </div>
+                
+                <div class="metrics">
+                    <div class="metric-box oxygen">
+                        <div class="metric-label oxygen">Oxygen Production</div>
+                        <div id="oxygen-rate" class="metric-value oxygen">50 units/min</div>
+                    </div>
+                    <div class="metric-box glucose">
+                        <div class="metric-label glucose">Glucose Production</div>
+                        <div id="glucose-rate" class="metric-value glucose">38 units/min</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="panel">
+                <h2 class="panel-title">Environmental Controls</h2>
+                <p class="controls-tip">💡 Tip: Adjusting any control will trigger a quiz question!</p>
+                
+                <div class="control-group">
+                    <label class="control-label">☀️ Sunlight Intensity</label>
+                    <input type="range" id="sunlight" class="slider sunlight" min="0" max="100" value="50">
+                    <div class="slider-value"><span id="sunlight-value">50</span>%</div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">💧 Water Availability</label>
+                    <input type="range" id="water" class="slider water" min="0" max="100" value="50">
+                    <div class="slider-value"><span id="water-value">50</span>%</div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">💨 CO₂ Level</label>
+                    <input type="range" id="co2" class="slider co2" min="0" max="100" value="50">
+                    <div class="slider-value"><span id="co2-value">50</span>%</div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">🌡️ Temperature</label>
+                    <input type="range" id="temperature" class="slider temperature" min="0" max="100" value="50">
+                    <div class="slider-value"><span id="temperature-value">50</span>%</div>
+                </div>
+
+                <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="info-panel">
+            <h2 class="panel-title">Photosynthesis Facts</h2>
+            <div class="facts-grid">
+                <div class="fact-box equation">
+                    <strong>Equation:</strong> 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂
+                </div>
+                <div class="fact-box limiting">
+                    <strong>Limiting Factor:</strong> The resource in shortest supply limits the rate of photosynthesis
+                </div>
+                <div class="fact-box light">
+                    <strong>Light Reactions:</strong> Occur in chloroplasts, convert light energy to chemical energy
+                </div>
+                <div class="fact-box calvin">
+                    <strong>Calvin Cycle:</strong> Uses CO₂ and energy to produce glucose
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Modal -->
+        <div id="quiz-overlay" class="quiz-overlay" style="display: none;">
+            <div class="quiz-modal">
+                <h3 class="quiz-title">Quiz Time! 🌱</h3>
+                <p id="quiz-action" class="quiz-action">You're adjusting sunlight!</p>
+                <p id="quiz-question" class="quiz-question"></p>
+                
+                <div id="quiz-options" class="quiz-options"></div>
+                
+                <div class="hint-box">
+                    <strong>Hint:</strong> <span id="quiz-hint"></span>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>⚠️ Remember:</strong> Correct answers give +10 points! Wrong answers lose -10 points!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            sunlight: 50,
+            co2: 50,
+            water: 50,
+            temperature: 50,
+            score: 0,
+            gameTime: 0,
+            currentQuestion: 0,
+            showQuiz: false
+        };
+
+        const questions = [
+            {
+                question: "What happens when you increase sunlight intensity?",
+                options: ["Oxygen production decreases", "Photosynthesis rate increases", "Plant uses less CO₂", "Temperature has no effect"],
+                correct: 1,
+                explanation: "More sunlight provides more energy for the light-dependent reactions, increasing photosynthesis rate."
+            },
+            {
+                question: "Which gas is consumed during photosynthesis?",
+                options: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"],
+                correct: 1,
+                explanation: "CO₂ is consumed in the Calvin cycle to produce glucose."
+            },
+            {
+                question: "What are the main products of photosynthesis?",
+                options: ["CO₂ and water", "Oxygen and glucose", "Sunlight and chlorophyll", "Water and nitrogen"],
+                correct: 1,
+                explanation: "Photosynthesis produces oxygen (released) and glucose (stored energy)."
+            },
+            {
+                question: "What happens when water is limited?",
+                options: ["Photosynthesis continues normally", "Plant produces more oxygen", "Photosynthesis rate decreases", "Only glucose production stops"],
+                correct: 2,
+                explanation: "Water is essential for photosynthesis. Limited water reduces the overall rate of the process."
+            },
+            {
+                question: "Where does photosynthesis occur in plant cells?",
+                options: ["Nucleus", "Chloroplasts", "Mitochondria", "Cell wall"],
+                correct: 1,
+                explanation: "Photosynthesis occurs in chloroplasts, which contain chlorophyll."
+            },
+            {
+                question: "What is the first stage of photosynthesis called?",
+                options: ["Calvin cycle", "Light-independent reactions", "Light-dependent reactions", "Cellular respiration"],
+                correct: 2,
+                explanation: "Light-dependent reactions occur first, capturing light energy."
+            },
+            {
+                question: "What role does water play in photosynthesis?",
+                options: ["It's broken down to release electrons", "It stores glucose", "It absorbs light", "It produces CO₂"],
+                correct: 0,
+                explanation: "Water molecules are split to provide electrons and protons for the process."
+            },
+            {
+                question: "What happens to oxygen during photosynthesis?",
+                options: ["It's consumed", "It's released as a waste product", "It becomes glucose", "It stays unchanged"],
+                correct: 1,
+                explanation: "Oxygen is released as a byproduct when water molecules are split."
+            },
+            {
+                question: "Which part of sunlight is most important for photosynthesis?",
+                options: ["Infrared light", "Ultraviolet light", "Visible light", "X-rays"],
+                correct: 2,
+                explanation: "Visible light, especially red and blue wavelengths, drives photosynthesis."
+            },
+            {
+                question: "What is glucose used for in plants?",
+                options: ["Only for energy", "Only for structure", "For energy and building materials", "To attract insects"],
+                correct: 2,
+                explanation: "Glucose provides energy and serves as building material for other compounds."
+            }
+        ];
+
+        // Initialize game
+        function initGame() {
+            updateDisplay();
+            startTimer();
+            
+            // Add event listeners
+            document.getElementById('sunlight').addEventListener('input', (e) => handleSliderChange('sunlight', parseInt(e.target.value)));
+            document.getElementById('water').addEventListener('input', (e) => handleSliderChange('water', parseInt(e.target.value)));
+            document.getElementById('co2').addEventListener('input', (e) => handleSliderChange('co2', parseInt(e.target.value)));
+            document.getElementById('temperature').addEventListener('input', (e) => handleSliderChange('temperature', parseInt(e.target.value)));
+        }
+
+        function handleSliderChange(type, value) {
+            const oldValue = gameState[type];
+            
+            if (value !== oldValue) {
+                gameState[type] = value;
+                showQuiz(type);
+            }
+            
+            updateDisplay();
+        }
+
+        function showQuiz(actionType) {
+            gameState.currentQuestion = Math.floor(Math.random() * questions.length);
+            const question = questions[gameState.currentQuestion];
+            
+            document.getElementById('quiz-action').textContent = `You're adjusting ${actionType}!`;
+            document.getElementById('quiz-question').textContent = question.question;
+            document.getElementById('quiz-hint').textContent = question.explanation;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'quiz-option';
+                button.textContent = option;
+                button.onclick = () => handleQuizAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('quiz-overlay').style.display = 'flex';
+        }
+
+        function handleQuizAnswer(selectedAnswer) {
+            const correct = questions[gameState.currentQuestion].correct;
+            
+            if (selectedAnswer === correct) {
+                gameState.score += 10;
+            } else {
+                gameState.score = Math.max(0, gameState.score - 10);
+            }
+            
+            document.getElementById('quiz-overlay').style.display = 'none';
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            // Update slider values
+            document.getElementById('sunlight-value').textContent = gameState.sunlight;
+            document.getElementById('water-value').textContent = gameState.water;
+            document.getElementById('co2-value').textContent = gameState.co2;
+            document.getElementById('temperature-value').textContent = gameState.temperature;
+            
+            // Update score
+            document.getElementById('score').textContent = gameState.score;
+            
+            // Calculate plant health and production
+            const envHealth = (gameState.sunlight + gameState.co2 + gameState.water + gameState.temperature) / 4;
+            const plantHealth = Math.min(100, Math.round(envHealth + gameState.score));
+            
+            const efficiency = Math.min(gameState.sunlight, gameState.co2, gameState.water, gameState.temperature) / 100;
+            const avgConditions = envHealth / 100;
+            const oxygenRate = Math.round(efficiency * avgConditions * 200);
+            const glucoseRate = Math.round(efficiency * avgConditions * 150);
+            
+            // Update plant display
+            document.getElementById('plant-health').textContent = plantHealth + '%';
+            document.getElementById('oxygen-rate').textContent = oxygenRate + ' units/min';
+            document.getElementById('glucose-rate').textContent = glucoseRate + ' units/min';
+            
+            // Update plant size and color
+            const plantEmoji = document.getElementById('plant-emoji');
+            
+            // Size based on score
+            if (gameState.score >= 100) plantEmoji.style.fontSize = '8rem';
+            else if (gameState.score >= 80) plantEmoji.style.fontSize = '7rem';
+            else if (gameState.score >= 60) plantEmoji.style.fontSize = '6rem';
+            else if (gameState.score >= 40) plantEmoji.style.fontSize = '5rem';
+            else if (gameState.score >= 20) plantEmoji.style.fontSize = '4rem';
+            else if (gameState.score >= 10) plantEmoji.style.fontSize = '3.5rem';
+            else plantEmoji.style.fontSize = '3rem';
+            
+            // Color based on health
+            if (plantHealth > 80) plantEmoji.style.color = '#4caf50';
+            else if (plantHealth > 60) plantEmoji.style.color = '#8bc34a';
+            else if (plantHealth > 40) plantEmoji.style.color = '#ffeb3b';
+            else if (plantHealth > 20) plantEmoji.style.color = '#ff9800';
+            else plantEmoji.style.color = '#f44336';
+            
+            // Show celebration
+            const celebration = document.getElementById('celebration');
+            if (gameState.score >= 100) {
+                celebration.style.display = 'block';
+            } else {
+                celebration.style.display = 'none';
+            }
+        }
+
+        function startTimer() {
+            setInterval(() => {
+                gameState.gameTime++;
+                const minutes = Math.floor(gameState.gameTime / 60);
+                const seconds = gameState.gameTime % 60;
+                document.getElementById('time').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function resetGame() {
+            gameState = {
+                sunlight: 50,
+                co2: 50,
+                water: 50,
+                temperature: 50,
+                score: 0,
+                gameTime: 0,
+                currentQuestion: 0,
+                showQuiz: false
+            };
+            
+            // Reset sliders
+            document.getElementById('sunlight').value = 50;
+            document.getElementById('water').value = 50;
+            document.getElementById('co2').value = 50;
+            document.getElementById('temperature').value = 50;
+            
+            // Hide quiz
+            document.getElementById('quiz-overlay').style.display = 'none';
+            
+            updateDisplay();
+        }
+
+        // Start the game when page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
